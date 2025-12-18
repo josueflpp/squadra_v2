@@ -5,16 +5,15 @@ import {
   Users, 
   Settings, 
   LogOut, 
-  Plus, 
   Search,
   Bell,
-  ChevronRight,
-  ChevronLeft
+  Menu
 } from "lucide-react";
 import logoUrl from "@assets/squadra_logo_1766017681709.png";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/lib/sidebar-context";
+import { Breadcrumb } from "./Breadcrumb";
 
 export function Sidebar() {
   const [location] = useLocation();
@@ -98,15 +97,19 @@ export function Header({ title }: { title?: string }) {
 
   return (
     <header className="h-16 bg-white border-b border-border flex items-center justify-between px-6 sticky top-0 z-40">
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-4 flex-1">
         <button 
           onClick={() => setCollapsed(!collapsed)}
           className="text-slate-500 hover:text-slate-700 transition-colors p-1"
           title={collapsed ? "Expandir menu" : "Recolher menu"}
+          data-testid="button-toggle-sidebar"
         >
-          {collapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+          <Menu className="h-5 w-5" />
         </button>
-        <h1 className="text-xl font-display font-bold text-slate-800">{title || "Dashboard"}</h1>
+        <div className="flex flex-col gap-1">
+          <h1 className="text-xl font-display font-bold text-slate-800">{title || "Dashboard"}</h1>
+          <Breadcrumb />
+        </div>
       </div>
 
       <div className="flex items-center gap-4">
