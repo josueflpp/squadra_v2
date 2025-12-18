@@ -1,40 +1,67 @@
 import { useState, useEffect } from "react";
 import { useParams } from "wouter";
 import { BOARDS, COLUMNS, TASKS, Board, Column, Task } from "@/lib/data";
+import { useSidebar } from "@/lib/sidebar-context";
 import { Sidebar, Header } from "@/components/layout/AppLayout";
+import { cn } from "@/lib/utils";
 import { KanbanBoard } from "@/components/board/KanbanBoard";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Filter, Search, UserPlus, MoreHorizontal } from "lucide-react";
+import { Filter, Search, UserPlus, MoreHorizontal, Plus } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function BoardView() {
+  const { collapsed } = useSidebar();
   const params = useParams<{ id: string }>();
   const [board, setBoard] = useState<Board | null>(null);
   const [columns, setColumns] = useState<Column[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [columnName, setColumnName] = useState("");
+  const [openNewColumn, setOpenNewColumn] = useState(false);
 
   useEffect(() => {
-    // Simulate data fetching
     if (params.id) {
       const foundBoard = BOARDS.find((b) => b.id === params.id);
       if (foundBoard) {
         setBoard(foundBoard);
         setColumns(COLUMNS.filter(c => c.boardId === params.id).sort((a, b) => a.order - b.order));
-        // In a real app, tasks would be filtered by boardId, but our tasks link to columns which link to boards
-        // We'll filter tasks that belong to the columns of this board
         const boardColumnIds = COLUMNS.filter(c => c.boardId === params.id).map(c => c.id);
         setTasks(TASKS.filter(t => boardColumnIds.includes(t.columnId)));
       }
     }
   }, [params.id]);
 
+  const handleCreateColumn = () => {
+    if (!columnName.trim() || !board) return;
+
+    const newColumn: Column = {
+      id: `c${Date.now()}`,
+      boardId: board.id,
+      title: columnName,
+      order: columns.length,
+    };
+
+    setColumns([...columns, newColumn]);
+    setColumnName("");
+    setOpenNewColumn(false);
+  };
+
   if (!board) return <div>Carregando...</div>;
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden">
       <Sidebar />
-      <div className="flex-1 ml-64 flex flex-col h-full overflow-hidden">
+      <div className={cn("flex-1 flex flex-col h-full overflow-hidden transition-all duration-300", collapsed ? "ml-20" : "ml-64")}>
         <Header title={board.title} />
         
         {/* Board Toolbar */}
@@ -46,21 +73,21 @@ export default function BoardView() {
                    <AvatarFallback className="bg-primary/10 text-primary text-xs">M</AvatarFallback>
                  </Avatar>
                ))}
-               <button className="h-8 w-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 border-2 border-white text-xs font-medium">
+               <button className="h-8 w-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 border-2 border-white text-xs font-medium" data-testid="button-add-members">
                  +2
                </button>
              </div>
              
              <Separator orientation="vertical" className="h-6" />
              
-             <Button variant="outline" size="sm" className="h-8 text-xs gap-2">
+             <Button variant="outline" size="sm" className="h-8 text-xs gap-2" data-testid="button-filter">
                <Filter className="h-3 w-3" />
                Filtrar
              </Button>
              
              <div className="flex items-center gap-2">
                 {['Todos', 'Meus cards', 'Urgente'].map(filter => (
-                  <button key={filter} className="text-xs font-medium text-slate-500 hover:text-slate-800 px-2 py-1 rounded hover:bg-slate-100">
+                  <button key={filter} className="text-xs font-medium text-slate-500 hover:text-slate-800 px-2 py-1 rounded hover:bg-slate-100" data-testid={`button-filter-${filter.toLowerCase()}`}>
                     {filter}
                   </button>
                 ))}
@@ -71,7 +98,7 @@ export default function BoardView() {
              <Button variant="ghost" size="sm" className="h-8 text-slate-500">
                 <MoreHorizontal className="h-4 w-4" />
              </Button>
-             <Button size="sm" className="h-8 gap-2 bg-primary hover:bg-primary/90">
+             <Button size="sm" className="h-8 gap-2 bg-primary hover:bg-primary/90" data-testid="button-invite">
                 <UserPlus className="h-3 w-3" />
                 Convidar
              </Button>
@@ -81,13 +108,51 @@ export default function BoardView() {
         {/* Board Content */}
         <div className="flex-1 overflow-hidden p-0 bg-[url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop')] bg-cover bg-center relative">
           <div className="absolute inset-0 bg-slate-100/90 backdrop-blur-[2px]"></div>
-          <div className="relative z-10 h-full pt-6">
+          <div className="relative z-10 h-full pt-6 pb-6 flex items-stretch">
             <KanbanBoard 
               columns={columns} 
               tasks={tasks}
               setColumns={setColumns}
               setTasks={setTasks}
             />
+            
+            {/* Add Column Button at the end */}
+            <Dialog open={openNewColumn} onOpenChange={setOpenNewColumn}>
+              <DialogTrigger asChild>
+                <div className="w-[280px] flex-shrink-0 px-4">
+                  <button className="w-full h-12 rounded-lg border-2 border-dashed border-slate-300 text-slate-500 font-medium hover:bg-slate-100 hover:text-slate-700 hover:border-slate-400 transition-colors flex items-center justify-center gap-2" data-testid="button-add-column">
+                    <span className="text-xl">+</span> Adicionar lista
+                  </button>
+                </div>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Criar nova lista</DialogTitle>
+                  <DialogDescription>
+                    Adicione uma nova coluna ao seu quadro
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="col-name">Nome da Lista</Label>
+                    <Input
+                      id="col-name"
+                      placeholder="Ex: Em Revisão"
+                      value={columnName}
+                      onChange={(e) => setColumnName(e.target.value)}
+                      data-testid="input-column-name"
+                    />
+                  </div>
+                  <Button
+                    onClick={handleCreateColumn}
+                    className="w-full bg-primary hover:bg-primary/90"
+                    data-testid="button-create-column"
+                  >
+                    Criar Lista
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
       </div>

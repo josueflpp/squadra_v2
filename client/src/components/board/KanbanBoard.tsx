@@ -31,7 +31,7 @@ export function KanbanBoard({ columns, tasks, setColumns, setTasks }: KanbanBoar
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 3, // 3px movement required to start drag
+        distance: 3,
       },
     })
   );
@@ -84,14 +84,12 @@ export function KanbanBoard({ columns, tasks, setColumns, setTasks }: KanbanBoar
 
     if (!isActiveTask) return;
 
-    // Dropping a Task over another Task
     if (isActiveTask && isOverTask) {
       setTasks((tasks) => {
         const activeIndex = tasks.findIndex((t) => t.id === activeId);
         const overIndex = tasks.findIndex((t) => t.id === overId);
 
         if (tasks[activeIndex].columnId !== tasks[overIndex].columnId) {
-          // Create a new array to avoid mutating state directly before return
           const newTasks = [...tasks];
           newTasks[activeIndex] = {
             ...newTasks[activeIndex],
@@ -106,20 +104,17 @@ export function KanbanBoard({ columns, tasks, setColumns, setTasks }: KanbanBoar
 
     const isOverColumn = over.data.current?.type === "Column";
 
-    // Dropping a Task over a Column
     if (isActiveTask && isOverColumn) {
       setTasks((tasks) => {
         const activeIndex = tasks.findIndex((t) => t.id === activeId);
         
-        // Create a new array
         const newTasks = [...tasks];
         newTasks[activeIndex] = {
             ...newTasks[activeIndex],
             columnId: overId as string
         };
         
-        console.log("DROPPING TASK OVER COLUMN", { activeIndex });
-        return arrayMove(newTasks, activeIndex, activeIndex); // trigger re-render
+        return arrayMove(newTasks, activeIndex, activeIndex);
       });
     }
   }
@@ -132,7 +127,7 @@ export function KanbanBoard({ columns, tasks, setColumns, setTasks }: KanbanBoar
         onDragEnd={onDragEnd}
         onDragOver={onDragOver}
       >
-        <div className="flex h-full gap-4 px-8 pb-4 min-w-max">
+        <div className="flex h-full gap-4 px-8 min-w-max">
           <SortableContext items={columnsId}>
             {columns.map((col) => (
               <KanbanColumn
@@ -142,13 +137,6 @@ export function KanbanBoard({ columns, tasks, setColumns, setTasks }: KanbanBoar
               />
             ))}
           </SortableContext>
-          
-          {/* Add Column Button */}
-          <div className="w-[280px] flex-shrink-0 pt-3">
-             <button className="w-full h-12 rounded-lg border-2 border-dashed border-slate-300 text-slate-500 font-medium hover:bg-slate-100 hover:text-slate-700 hover:border-slate-400 transition-colors flex items-center justify-center gap-2">
-                <span className="text-xl">+</span> Adicionar lista
-             </button>
-          </div>
         </div>
 
         {createPortal(
