@@ -37,8 +37,8 @@ export function Sidebar() {
       {/* Header with Logo */}
       <div 
         className={cn(
-          "border-b border-white/10 flex items-center justify-center gap-3",
-          collapsed ? "px-3 py-5" : "px-6 py-8"
+          "border-b border-white/10 flex items-center justify-center gap-2.5",
+          collapsed ? "px-3 py-3" : "px-6 py-4"
         )}
       >
         {/* Squadra Icon */}
@@ -47,13 +47,13 @@ export function Sidebar() {
           alt="Squadra" 
           className={cn(
             "object-contain flex-shrink-0",
-            collapsed ? "h-12 w-12" : "h-16 w-16"
+            collapsed ? "h-10 w-10" : "h-14 w-14"
           )}
         />
         
         {/* Text - Only shown when expanded */}
         {!collapsed && (
-          <span className="font-display font-black text-white text-2xl tracking-tight whitespace-nowrap">
+          <span className="font-display font-bold text-white text-xl tracking-tight whitespace-nowrap">
             squadra
           </span>
         )}
