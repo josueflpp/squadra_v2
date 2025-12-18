@@ -6,7 +6,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { MessageSquare, Paperclip, CheckSquare } from "lucide-react";
-import { CardModal } from "./CardModal";
 
 interface TaskCardProps {
   task: Task;
@@ -41,7 +40,10 @@ const PRIORITY_COLORS: Record<string, { accent: string; dot: string; border: str
 };
 
 export function TaskCard({ task, onUpdate }: TaskCardProps) {
-  const [modalOpen, setModalOpen] = useState(false);
+  const handleCardClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
 
   const {
     setNodeRef,
@@ -92,7 +94,7 @@ export function TaskCard({ task, onUpdate }: TaskCardProps) {
             colors.border,
             task.priority === 'urgent' ? 'shadow-md border-red-300/50' : 'shadow-sm border-slate-200/80'
           )}
-          onClick={() => setModalOpen(true)}
+          onClick={handleCardClick}
           data-testid={`card-${task.id}`}
         >
           {/* Priority Accent Background */}
@@ -215,13 +217,6 @@ export function TaskCard({ task, onUpdate }: TaskCardProps) {
           </CardContent>
         </Card>
       </div>
-
-      <CardModal 
-        task={task} 
-        open={modalOpen} 
-        onOpenChange={setModalOpen}
-        onUpdate={onUpdate}
-      />
     </>
   );
 }

@@ -5,12 +5,11 @@ import {
   useSensor, 
   PointerSensor, 
   DragStartEvent, 
-  DragEndEvent, 
-  DragOverEvent 
+  DragEndEvent
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove } from "@dnd-kit/sortable";
 import { createPortal } from "react-dom";
-import { useMemo, useState, Dispatch, SetStateAction } from "react";
+import { useMemo, useState, useCallback, Dispatch, SetStateAction } from "react";
 import { Column, Task } from "@/lib/data";
 import { KanbanColumn } from "./KanbanColumn";
 import { TaskCard } from "./TaskCard";
@@ -45,7 +44,7 @@ export function KanbanBoard({
     })
   );
 
-  function onDragStart(event: DragStartEvent) {
+  const onDragStart = useCallback((event: DragStartEvent) => {
     if (event.active.data.current?.type === "Column") {
       setActiveColumn(event.active.data.current.column);
       return;
@@ -55,9 +54,9 @@ export function KanbanBoard({
       setActiveTask(event.active.data.current.task);
       return;
     }
-  }
+  }, []);
 
-  function onDragEnd(event: DragEndEvent) {
+  const onDragEnd = useCallback((event: DragEndEvent) => {
     setActiveColumn(null);
     setActiveTask(null);
 
@@ -74,59 +73,52 @@ export function KanbanBoard({
       setColumns((columns) => {
         const activeIndex = columns.findIndex((col) => col.id === activeId);
         const overIndex = columns.findIndex((col) => col.id === overId);
+        if (activeIndex === -1 || overIndex === -1) return columns;
         return arrayMove(columns, activeIndex, overIndex);
       });
+      return;
     }
-  }
-
-  function onDragOver(event: DragOverEvent) {
-    const { active, over } = event;
-    if (!over) return;
-
-    const activeId = active.id;
-    const overId = over.id;
-
-    if (activeId === overId) return;
 
     const isActiveTask = active.data.current?.type === "Task";
-    const isOverTask = over.data.current?.type === "Task";
-
     if (!isActiveTask) return;
 
-    if (isActiveTask && isOverTask) {
+    const isOverTask = over.data.current?.type === "Task";
+    const isOverColumn = over.data.current?.type === "Column";
+
+    if (isOverTask) {
       setTasks((tasks) => {
         const activeIndex = tasks.findIndex((t) => t.id === activeId);
         const overIndex = tasks.findIndex((t) => t.id === overId);
+
+        if (activeIndex === -1 || overIndex === -1) return tasks;
 
         if (tasks[activeIndex].columnId !== tasks[overIndex].columnId) {
           const newTasks = [...tasks];
           newTasks[activeIndex] = {
             ...newTasks[activeIndex],
-            columnId: newTasks[overIndex].columnId
+            columnId: tasks[overIndex].columnId
           };
-          return arrayMove(newTasks, activeIndex, overIndex - 1);
+          return arrayMove(newTasks, activeIndex, overIndex);
         }
 
         return arrayMove(tasks, activeIndex, overIndex);
       });
-    }
-
-    const isOverColumn = over.data.current?.type === "Column";
-
-    if (isActiveTask && isOverColumn) {
+    } else if (isOverColumn) {
       setTasks((tasks) => {
         const activeIndex = tasks.findIndex((t) => t.id === activeId);
         
+        if (activeIndex === -1) return tasks;
+        if (tasks[activeIndex].columnId === (overId as string)) return tasks;
+
         const newTasks = [...tasks];
         newTasks[activeIndex] = {
-            ...newTasks[activeIndex],
-            columnId: overId as string
+          ...newTasks[activeIndex],
+          columnId: overId as string
         };
-        
-        return arrayMove(newTasks, activeIndex, activeIndex);
+        return newTasks;
       });
     }
-  }
+  }, []);
 
   return (
     <div className="flex-1 overflow-x-auto overflow-y-hidden h-full">
@@ -134,7 +126,6 @@ export function KanbanBoard({
         sensors={sensors}
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
-        onDragOver={onDragOver}
       >
         <div className="flex h-full gap-4 px-8 min-w-max">
           <SortableContext items={columnsId}>
