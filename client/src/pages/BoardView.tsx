@@ -7,18 +7,8 @@ import { cn } from "@/lib/utils";
 import { KanbanBoard } from "@/components/board/KanbanBoard";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Filter, Search, UserPlus, MoreHorizontal, Plus } from "lucide-react";
+import { Filter, UserPlus, MoreHorizontal } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 export default function BoardView() {
   const { collapsed } = useSidebar();
@@ -26,8 +16,6 @@ export default function BoardView() {
   const [board, setBoard] = useState<Board | null>(null);
   const [columns, setColumns] = useState<Column[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [columnName, setColumnName] = useState("");
-  const [openNewColumn, setOpenNewColumn] = useState(false);
 
   useEffect(() => {
     if (params.id) {
@@ -41,19 +29,21 @@ export default function BoardView() {
     }
   }, [params.id]);
 
-  const handleCreateColumn = () => {
-    if (!columnName.trim() || !board) return;
-
-    const newColumn: Column = {
-      id: `c${Date.now()}`,
-      boardId: board.id,
-      title: columnName,
-      order: columns.length,
+  const handleAddTask = (columnId: string, title: string) => {
+    const newTask: Task = {
+      id: `t${Date.now()}`,
+      columnId,
+      title,
+      priority: "medium",
+      assignees: [],
+      labels: [],
+      createdAt: new Date().toISOString(),
     };
+    setTasks([...tasks, newTask]);
+  };
 
-    setColumns([...columns, newColumn]);
-    setColumnName("");
-    setOpenNewColumn(false);
+  const handleUpdateTask = (updatedTask: Task) => {
+    setTasks(tasks.map(t => t.id === updatedTask.id ? updatedTask : t));
   };
 
   if (!board) return <div>Carregando...</div>;
@@ -114,45 +104,9 @@ export default function BoardView() {
               tasks={tasks}
               setColumns={setColumns}
               setTasks={setTasks}
+              onAddTask={handleAddTask}
+              onUpdateTask={handleUpdateTask}
             />
-            
-            {/* Add Column Button at the end */}
-            <Dialog open={openNewColumn} onOpenChange={setOpenNewColumn}>
-              <DialogTrigger asChild>
-                <div className="w-[280px] flex-shrink-0 px-4">
-                  <button className="w-full h-12 rounded-lg border-2 border-dashed border-slate-300 text-slate-500 font-medium hover:bg-slate-100 hover:text-slate-700 hover:border-slate-400 transition-colors flex items-center justify-center gap-2" data-testid="button-add-column">
-                    <span className="text-xl">+</span> Adicionar lista
-                  </button>
-                </div>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Criar nova lista</DialogTitle>
-                  <DialogDescription>
-                    Adicione uma nova coluna ao seu quadro
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="col-name">Nome da Lista</Label>
-                    <Input
-                      id="col-name"
-                      placeholder="Ex: Em Revisão"
-                      value={columnName}
-                      onChange={(e) => setColumnName(e.target.value)}
-                      data-testid="input-column-name"
-                    />
-                  </div>
-                  <Button
-                    onClick={handleCreateColumn}
-                    className="w-full bg-primary hover:bg-primary/90"
-                    data-testid="button-create-column"
-                  >
-                    Criar Lista
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
           </div>
         </div>
       </div>

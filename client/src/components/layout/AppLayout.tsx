@@ -18,7 +18,7 @@ import { useSidebar } from "@/lib/sidebar-context";
 
 export function Sidebar() {
   const [location] = useLocation();
-  const { collapsed, setCollapsed } = useSidebar();
+  const { collapsed } = useSidebar();
 
   const navItems = [
     { icon: LayoutGrid, label: "Projetos", href: "/projects" },
@@ -32,38 +32,22 @@ export function Sidebar() {
       collapsed ? "w-20" : "w-64"
     )}>
       <div className={cn("flex items-center gap-3 border-b border-sidebar-border", collapsed ? "px-3 py-4 justify-center" : "p-6 justify-between")}>
+        <div className="h-8 w-8 rounded bg-primary flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+          <img src={logoUrl} alt="Squadra" className="h-full w-full object-contain p-1" />
+        </div>
         {!collapsed && (
-          <>
-            <div className="h-8 w-8 rounded bg-primary flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
-              <img src={logoUrl} alt="Squadra" className="h-full w-full object-contain p-1" />
-            </div>
-            <span className="font-display font-bold text-xl tracking-tight">squadra</span>
-          </>
-        )}
-        {collapsed && (
-          <div className="h-8 w-8 rounded bg-primary flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
-            <img src={logoUrl} alt="Squadra" className="h-full w-full object-contain p-1" />
-          </div>
+          <span className="font-display font-bold text-xl tracking-tight">squadra</span>
         )}
       </div>
 
-      {!collapsed && (
-        <div className="px-4 py-3">
-          <Button variant="outline" className="w-full justify-start gap-2 bg-sidebar-accent/10 border-sidebar-border hover:bg-sidebar-accent/20 hover:text-white text-sidebar-foreground/80 text-sm">
-            <Plus className="h-4 w-4" />
-            Novo Projeto
-          </Button>
-        </div>
-      )}
-
-      <nav className="flex-1 px-0">
+      <nav className="flex-1 px-0 flex flex-col justify-center">
         {navItems.map((item) => (
           <Link key={item.href} href={item.href}>
             <a className={cn(
-              "flex items-center transition-colors mx-2 my-1 rounded-md",
+              "flex items-center transition-colors rounded-md",
               collapsed 
-                ? "justify-center h-10 w-10" 
-                : "gap-3 px-3 py-2 text-sm font-medium",
+                ? "justify-center h-10 w-10 mx-auto" 
+                : "gap-3 px-4 py-2.5 text-sm font-medium mx-2 my-1",
               location === item.href 
                 ? "bg-sidebar-accent text-white" 
                 : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-white"
@@ -81,7 +65,7 @@ export function Sidebar() {
       )}>
         <div className={cn(
           "flex items-center rounded-md hover:bg-sidebar-accent/50 cursor-pointer transition-colors",
-          collapsed ? "justify-center h-10 w-10" : "gap-3 p-2"
+          collapsed ? "justify-center h-10 w-10 mx-auto" : "gap-3 p-2"
         )}>
           <Avatar className="h-9 w-9 border border-sidebar-border flex-shrink-0">
             <AvatarImage src="https://github.com/shadcn.png" />
@@ -95,25 +79,33 @@ export function Sidebar() {
           )}
         </div>
         
-        <button 
-          onClick={() => setCollapsed(!collapsed)}
-          className={cn(
-            "mt-2 text-sidebar-foreground/50 hover:text-white transition-colors flex items-center justify-center w-full",
-            collapsed ? "h-10" : "h-9 p-0"
-          )}
-          title={collapsed ? "Expandir" : "Recolher"}
-        >
-          {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-        </button>
+        {!collapsed && (
+          <button 
+            className="mt-2 w-full flex items-center gap-2 px-2 py-2 text-sidebar-foreground/70 hover:text-white hover:bg-sidebar-accent/50 rounded transition-colors text-sm"
+            title="Sair"
+          >
+            <LogOut className="h-4 w-4" />
+            Sair
+          </button>
+        )}
       </div>
     </aside>
   );
 }
 
 export function Header({ title }: { title?: string }) {
+  const { collapsed, setCollapsed } = useSidebar();
+
   return (
     <header className="h-16 bg-white border-b border-border flex items-center justify-between px-6 sticky top-0 z-40">
       <div className="flex items-center gap-4">
+        <button 
+          onClick={() => setCollapsed(!collapsed)}
+          className="text-slate-500 hover:text-slate-700 transition-colors p-1"
+          title={collapsed ? "Expandir menu" : "Recolher menu"}
+        >
+          {collapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+        </button>
         <h1 className="text-xl font-display font-bold text-slate-800">{title || "Dashboard"}</h1>
       </div>
 

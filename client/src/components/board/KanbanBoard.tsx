@@ -20,9 +20,18 @@ interface KanbanBoardProps {
   tasks: Task[];
   setColumns: Dispatch<SetStateAction<Column[]>>;
   setTasks: Dispatch<SetStateAction<Task[]>>;
+  onAddTask?: (columnId: string, title: string) => void;
+  onUpdateTask?: (task: Task) => void;
 }
 
-export function KanbanBoard({ columns, tasks, setColumns, setTasks }: KanbanBoardProps) {
+export function KanbanBoard({ 
+  columns, 
+  tasks, 
+  setColumns, 
+  setTasks,
+  onAddTask,
+  onUpdateTask 
+}: KanbanBoardProps) {
   const columnsId = useMemo(() => columns.map((col) => col.id), [columns]);
 
   const [activeColumn, setActiveColumn] = useState<Column | null>(null);
@@ -134,6 +143,8 @@ export function KanbanBoard({ columns, tasks, setColumns, setTasks }: KanbanBoar
                 key={col.id}
                 column={col}
                 tasks={tasks.filter((task) => task.columnId === col.id)}
+                onAddTask={onAddTask}
+                onUpdateTask={onUpdateTask}
               />
             ))}
           </SortableContext>
