@@ -29,29 +29,43 @@ export function Sidebar() {
 
   return (
     <aside className={cn(
-      "bg-sidebar text-sidebar-foreground border-r border-sidebar-border flex flex-col h-screen fixed left-0 top-0 z-50 transition-all duration-300",
+      "bg-gradient-to-b from-[#1F3A5F] to-[#0F2438] text-sidebar-foreground border-r border-sidebar-border flex flex-col h-screen fixed left-0 top-0 z-50 transition-all duration-300",
       collapsed ? "w-20" : "w-64"
     )}>
-      <div className={cn("flex items-center gap-3 border-b border-sidebar-border", collapsed ? "px-3 py-4 justify-center" : "p-6 justify-between")}>
-        <div className="h-8 w-8 rounded bg-primary flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
-          <img src={logoUrl} alt="Squadra" className="h-full w-full object-contain p-1" />
-        </div>
-        {!collapsed && (
-          <span className="font-display font-bold text-xl tracking-tight">squadra</span>
+      {/* Header with Logo */}
+      <div className={cn(
+        "border-b border-white/10 bg-gradient-to-r from-[#2A4A7C] to-[#1F3A5F] backdrop-blur-sm",
+        collapsed ? "px-3 py-5 flex justify-center" : "px-6 py-6"
+      )}>
+        {collapsed ? (
+          <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-[#2EC4B6] to-[#1F8A70] flex items-center justify-center text-white font-bold text-lg flex-shrink-0 shadow-lg ring-2 ring-white/10">
+            <img src={logoUrl} alt="Squadra" className="h-full w-full object-contain p-2" />
+          </div>
+        ) : (
+          <div className="flex items-center gap-3">
+            <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-[#2EC4B6] to-[#1F8A70] flex items-center justify-center text-white font-bold text-xl flex-shrink-0 shadow-lg ring-2 ring-white/10">
+              <img src={logoUrl} alt="Squadra" className="h-full w-full object-contain p-2" />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-display font-black text-white text-lg tracking-tight leading-tight">squadra</span>
+              <span className="text-[9px] font-semibold text-white/60 tracking-widest uppercase">Gestão</span>
+            </div>
+          </div>
         )}
       </div>
 
-      <nav className="flex-1 px-0 flex flex-col justify-center">
+      {/* Navigation - Top Aligned */}
+      <nav className="px-0 flex flex-col justify-start pt-4 gap-1">
         {navItems.map((item) => (
           <Link key={item.href} href={item.href}>
             <a className={cn(
-              "flex items-center transition-colors rounded-md",
+              "flex items-center transition-all rounded-lg mx-2 px-4 py-2.5 text-sm font-medium",
               collapsed 
                 ? "justify-center h-10 w-10 mx-auto" 
-                : "gap-3 px-4 py-2.5 text-sm font-medium mx-2 my-1",
+                : "gap-3",
               location === item.href 
-                ? "bg-sidebar-accent text-white" 
-                : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-white"
+                ? "bg-white/20 text-white shadow-lg" 
+                : "text-white/70 hover:bg-white/10 hover:text-white"
             )}>
               <item.icon className="h-5 w-5 flex-shrink-0" />
               {!collapsed && item.label}
@@ -60,8 +74,12 @@ export function Sidebar() {
         ))}
       </nav>
 
+      {/* Spacer */}
+      <div className="flex-1" />
+
+      {/* User Menu - Bottom */}
       <div className={cn(
-        "border-t border-sidebar-border transition-all relative",
+        "border-t border-white/10 transition-all bg-gradient-to-t from-[#0F2438] to-transparent",
         collapsed ? "px-2 py-3" : "p-4"
       )}>
         <UserMenu collapsed={collapsed} />
@@ -78,26 +96,26 @@ function UserMenu({ collapsed }: { collapsed: boolean }) {
       <button
         onClick={() => setOpen(!open)}
         className={cn(
-          "flex items-center rounded-md hover:bg-sidebar-accent/50 transition-colors w-full",
-          collapsed ? "justify-center h-10 w-10 mx-auto" : "gap-3 p-2"
+          "flex items-center rounded-lg hover:bg-white/10 transition-all w-full",
+          collapsed ? "justify-center h-10 w-10 mx-auto" : "gap-3 p-2.5"
         )}
       >
-        <Avatar className="h-9 w-9 border border-sidebar-border flex-shrink-0">
+        <Avatar className="h-9 w-9 border-2 border-white/20 flex-shrink-0 ring-2 ring-white/10">
           <AvatarImage src="https://github.com/shadcn.png" />
-          <AvatarFallback>JD</AvatarFallback>
+          <AvatarFallback className="bg-gradient-to-br from-[#2EC4B6] to-[#1F8A70] text-white font-bold">JD</AvatarFallback>
         </Avatar>
         {!collapsed && (
           <div className="flex-1 min-w-0 text-left">
-            <p className="text-sm font-medium text-white truncate">João Dev</p>
-            <p className="text-xs text-sidebar-foreground/60 truncate">joao@squadra.com</p>
+            <p className="text-sm font-semibold text-white truncate">João Dev</p>
+            <p className="text-xs text-white/50 truncate">joao@squadra.com</p>
           </div>
         )}
       </button>
 
       {open && !collapsed && (
-        <div className="absolute bottom-full left-0 right-0 mb-2 bg-sidebar border border-sidebar-border rounded-lg shadow-lg overflow-hidden z-50">
+        <div className="absolute bottom-full left-0 right-0 mb-2 bg-gradient-to-b from-[#1F3A5F] to-[#0F2438] border border-white/10 rounded-lg shadow-2xl overflow-hidden z-50 backdrop-blur-sm">
           <button 
-            className="w-full flex items-center gap-2 px-4 py-2.5 text-sidebar-foreground/70 hover:text-white hover:bg-sidebar-accent/50 transition-colors text-sm border-b border-sidebar-border"
+            className="w-full flex items-center gap-2 px-4 py-2.5 text-white/70 hover:text-white hover:bg-white/10 transition-colors text-sm border-b border-white/10"
             onClick={() => setOpen(false)}
             data-testid="button-view-profile"
           >
@@ -105,7 +123,7 @@ function UserMenu({ collapsed }: { collapsed: boolean }) {
             Ver Perfil
           </button>
           <button 
-            className="w-full flex items-center gap-2 px-4 py-2.5 text-sidebar-foreground/70 hover:text-red-400 hover:bg-red-500/10 transition-colors text-sm"
+            className="w-full flex items-center gap-2 px-4 py-2.5 text-white/70 hover:text-red-300 hover:bg-red-500/20 transition-colors text-sm"
             onClick={() => setOpen(false)}
             data-testid="button-logout"
           >
