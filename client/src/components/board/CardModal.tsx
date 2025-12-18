@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Task, USERS } from "@/lib/data";
+import { Task, USERS, LABELS } from "@/lib/data";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +22,9 @@ import {
   MessageSquare,
   History,
   Plus,
-  Trash2
+  Trash2,
+  Tag as TagIcon,
+  Upload
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -59,11 +61,19 @@ interface HistoryEntry {
   timestamp: string;
 }
 
+interface Attachment {
+  id: string;
+  name: string;
+  size: string;
+  timestamp: string;
+}
+
 export function CardModal({ task, open, onOpenChange, onUpdate }: CardModalProps) {
   const [title, setTitle] = useState(task?.title || "");
   const [description, setDescription] = useState(task?.description || "");
   const [priority, setPriority] = useState(task?.priority || "medium");
   const [assignees, setAssignees] = useState<string[]>(task?.assignees || []);
+  const [labels, setLabels] = useState<string[]>(task?.labels || []);
   const [selectedTab, setSelectedTab] = useState("details");
   const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([
     { id: "1", text: "Criar mockups", completed: true },
@@ -86,12 +96,17 @@ export function CardModal({ task, open, onOpenChange, onUpdate }: CardModalProps
     },
   ]);
   const [newComment, setNewComment] = useState("");
+  const [attachments, setAttachments] = useState<Attachment[]>([
+    { id: "1", name: "design-final.figma", size: "2.4 MB", timestamp: "3 dias atrás" },
+    { id: "2", name: "briefing.pdf", size: "1.2 MB", timestamp: "5 dias atrás" },
+  ]);
+  const [tags, setTags] = useState<string[]>(["MVP", "Design"]);
+  const [newTag, setNewTag] = useState("");
   const [history, setHistory] = useState<HistoryEntry[]>([
     { id: "1", action: "Cartão criado", timestamp: "2 dias atrás" },
     { id: "2", action: "Prioridade alterada para Alta", timestamp: "1 dia atrás" },
     { id: "3", action: "Ana Silva atribuída", timestamp: "12 horas atrás" },
   ]);
-  const [selectedAssigneeToAdd, setSelectedAssigneeToAdd] = useState("");
 
   useEffect(() => {
     if (task) {
@@ -99,6 +114,7 @@ export function CardModal({ task, open, onOpenChange, onUpdate }: CardModalProps
       setDescription(task.description || "");
       setPriority(task.priority);
       setAssignees(task.assignees);
+      setLabels(task.labels);
     }
   }, [task, open]);
 
@@ -111,18 +127,19 @@ export function CardModal({ task, open, onOpenChange, onUpdate }: CardModalProps
       description,
       priority,
       assignees,
+      labels,
       checklist: {
         total: checklistItems.length,
         completed: checklistItems.filter((item) => item.completed).length,
       },
       comments: comments.length,
+      attachments: attachments.length,
     };
     
     if (onUpdate) {
       onUpdate(updatedTask);
     }
     
-    // Add to history
     const newHistoryEntry: HistoryEntry = {
       id: Date.now().toString(),
       action: "Alterações salvas",
@@ -209,21 +226,20 @@ export function CardModal({ task, open, onOpenChange, onUpdate }: CardModalProps
     ]);
   };
 
-  const handleAddAssignee = () => {
-    if (!selectedAssigneeToAdd || assignees.includes(selectedAssigneeToAdd)) return;
-    
-    const user = USERS.find((u) => u.id === selectedAssigneeToAdd);
-    setAssignees([...assignees, selectedAssigneeToAdd]);
-    setSelectedAssigneeToAdd("");
-    
-    setHistory([
-      {
-        id: Date.now().toString(),
-        action: `${user?.name} atribuído ao cartão`,
-        timestamp: "agora",
-      },
-      ...history,
-    ]);
+  const handleAddAssignee = (userId: string) => {
+    if (!assignees.includes(userId)) {
+      const user = USERS.find((u) => u.id === userId);
+      setAssignees([...assignees, userId]);
+      
+      setHistory([
+        {
+          id: Date.now().toString(),
+          action: `${user?.name} atribuído ao cartão`,
+          timestamp: "agora",
+        },
+        ...history,
+      ]);
+    }
   };
 
   const handleRemoveAssignee = (userId: string) => {
@@ -234,6 +250,43 @@ export function CardModal({ task, open, onOpenChange, onUpdate }: CardModalProps
       {
         id: Date.now().toString(),
         action: `${user?.name} removido do cartão`,
+        timestamp: "agora",
+      },
+      ...history,
+    ]);
+  };
+
+  const handleToggleLabel = (labelId: string) => {
+    if (labels.includes(labelId)) {
+      setLabels(labels.filter((id) => id !== labelId));
+    } else {
+      setLabels([...labels, labelId]);
+    }
+  };
+
+  const handleAddTag = () => {
+    if (!newTag.trim() || tags.includes(newTag.trim())) return;
+    
+    setTags([...tags, newTag.trim()]);
+    setNewTag("");
+    
+    setHistory([
+      {
+        id: Date.now().toString(),
+        action: `Tag "${newTag.trim()}" adicionada`,
+        timestamp: "agora",
+      },
+      ...history,
+    ]);
+  };
+
+  const handleRemoveTag = (tag: string) => {
+    setTags(tags.filter((t) => t !== tag));
+    
+    setHistory([
+      {
+        id: Date.now().toString(),
+        action: `Tag "${tag}" removida`,
         timestamp: "agora",
       },
       ...history,
@@ -281,46 +334,28 @@ export function CardModal({ task, open, onOpenChange, onUpdate }: CardModalProps
 
             {/* Tabs */}
             <div className="space-y-4">
-              <div className="flex gap-2 border-b border-slate-200">
-                <button
-                  onClick={() => setSelectedTab("checklist")}
-                  className={cn(
-                    "px-3 py-2 text-sm font-medium border-b-2 transition-colors",
-                    selectedTab === "checklist"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-slate-500 hover:text-slate-700"
-                  )}
-                  data-testid="tab-checklist"
-                >
-                  <CheckSquare className="h-4 w-4 inline mr-2" />
-                  Checklist
-                </button>
-                <button
-                  onClick={() => setSelectedTab("comments")}
-                  className={cn(
-                    "px-3 py-2 text-sm font-medium border-b-2 transition-colors",
-                    selectedTab === "comments"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-slate-500 hover:text-slate-700"
-                  )}
-                  data-testid="tab-comments"
-                >
-                  <MessageSquare className="h-4 w-4 inline mr-2" />
-                  Comentários ({comments.length})
-                </button>
-                <button
-                  onClick={() => setSelectedTab("history")}
-                  className={cn(
-                    "px-3 py-2 text-sm font-medium border-b-2 transition-colors",
-                    selectedTab === "history"
-                      ? "border-primary text-primary"
-                      : "border-transparent text-slate-500 hover:text-slate-700"
-                  )}
-                  data-testid="tab-history"
-                >
-                  <History className="h-4 w-4 inline mr-2" />
-                  Histórico
-                </button>
+              <div className="flex gap-2 border-b border-slate-200 overflow-x-auto">
+                {[
+                  { id: "checklist", label: "Checklist", icon: CheckSquare },
+                  { id: "comments", label: "Comentários", icon: MessageSquare },
+                  { id: "attachments", label: "Anexos", icon: Paperclip },
+                  { id: "history", label: "Histórico", icon: History },
+                ].map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    onClick={() => setSelectedTab(id)}
+                    className={cn(
+                      "px-3 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap",
+                      selectedTab === id
+                        ? "border-primary text-primary"
+                        : "border-transparent text-slate-500 hover:text-slate-700"
+                    )}
+                    data-testid={`tab-${id}`}
+                  >
+                    <Icon className="h-4 w-4 inline mr-2" />
+                    {label}
+                  </button>
+                ))}
               </div>
 
               {/* Checklist Tab */}
@@ -450,6 +485,37 @@ export function CardModal({ task, open, onOpenChange, onUpdate }: CardModalProps
                 </div>
               )}
 
+              {/* Attachments Tab */}
+              {selectedTab === "attachments" && (
+                <div className="space-y-4" data-testid="panel-attachments">
+                  <div className="space-y-2">
+                    {attachments.map((attachment) => (
+                      <div
+                        key={attachment.id}
+                        className="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-200 hover:bg-slate-100 transition-colors"
+                        data-testid={`attachment-${attachment.id}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <Paperclip className="h-4 w-4 text-slate-500" />
+                          <div>
+                            <p className="text-sm font-medium text-slate-800">{attachment.name}</p>
+                            <p className="text-xs text-slate-500">{attachment.size} • {attachment.timestamp}</p>
+                          </div>
+                        </div>
+                        <button className="text-slate-400 hover:text-red-600 transition-colors">
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <button className="w-full flex items-center justify-center gap-2 px-4 py-2.5 border-2 border-dashed border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50 hover:border-slate-400 transition-colors" data-testid="button-add-attachment">
+                    <Upload className="h-4 w-4" />
+                    Adicionar anexo
+                  </button>
+                </div>
+              )}
+
               {/* History Tab */}
               {selectedTab === "history" && (
                 <div className="space-y-2 max-h-64 overflow-y-auto" data-testid="panel-history">
@@ -471,7 +537,7 @@ export function CardModal({ task, open, onOpenChange, onUpdate }: CardModalProps
           </div>
 
           {/* Sidebar - Propriedades */}
-          <div className="col-span-1 space-y-4">
+          <div className="col-span-1 space-y-4 max-h-[70vh] overflow-y-auto">
             {/* Priority */}
             <div className="space-y-2">
               <Label className="flex items-center gap-2">
@@ -496,6 +562,78 @@ export function CardModal({ task, open, onOpenChange, onUpdate }: CardModalProps
 
             <Separator />
 
+            {/* Labels */}
+            <div className="space-y-2">
+              <Label>Labels</Label>
+              <div className="space-y-2">
+                {LABELS.map((label) => (
+                  <button
+                    key={label.id}
+                    onClick={() => handleToggleLabel(label.id)}
+                    className={cn(
+                      "w-full text-left px-3 py-2 rounded-lg border transition-colors text-sm",
+                      labels.includes(label.id)
+                        ? cn("border-current", label.color, "text-white")
+                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    )}
+                    data-testid={`button-label-${label.id}`}
+                  >
+                    {label.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <Separator />
+
+            {/* Tags */}
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
+                <TagIcon className="h-4 w-4" />
+                Tags
+              </Label>
+              <div className="flex flex-wrap gap-2">
+                {tags.map((tag) => (
+                  <div
+                    key={tag}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-primary/10 text-primary rounded-full text-xs font-medium"
+                    data-testid={`tag-${tag}`}
+                  >
+                    {tag}
+                    <button
+                      onClick={() => handleRemoveTag(tag)}
+                      className="hover:text-primary/70 transition-colors"
+                      data-testid={`button-remove-tag-${tag}`}
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+              <div className="flex gap-2">
+                <Input
+                  value={newTag}
+                  onChange={(e) => setNewTag(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleAddTag();
+                  }}
+                  placeholder="Nova tag..."
+                  className="text-sm h-8"
+                  data-testid="input-new-tag"
+                />
+                <Button
+                  onClick={handleAddTag}
+                  size="sm"
+                  className="bg-primary hover:bg-primary/90 h-8 px-2"
+                  data-testid="button-add-tag"
+                >
+                  <Plus className="h-3 w-3" />
+                </Button>
+              </div>
+            </div>
+
+            <Separator />
+
             {/* Assignees */}
             <div className="space-y-2">
               <Label className="flex items-center gap-2">
@@ -503,69 +641,66 @@ export function CardModal({ task, open, onOpenChange, onUpdate }: CardModalProps
                 Atribuir a
               </Label>
               
-              {/* Add Assignee Dropdown */}
+              {/* Available Users */}
               <div className="space-y-2">
-                <select
-                  value={selectedAssigneeToAdd}
-                  onChange={(e) => setSelectedAssigneeToAdd(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm"
-                  data-testid="select-add-assignee"
-                >
-                  <option value="">Adicionar pessoa...</option>
-                  {USERS.filter((u) => !assignees.includes(u.id)).map((user) => (
-                    <option key={user.id} value={user.id}>
-                      {user.name}
-                    </option>
-                  ))}
-                </select>
-                {selectedAssigneeToAdd && (
-                  <Button
-                    onClick={handleAddAssignee}
-                    size="sm"
-                    className="w-full bg-primary hover:bg-primary/90"
-                    data-testid="button-confirm-add-assignee"
+                {USERS.filter((u) => !assignees.includes(u.id)).map((user) => (
+                  <button
+                    key={user.id}
+                    onClick={() => handleAddAssignee(user.id)}
+                    className="w-full flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-lg border border-slate-200 hover:bg-slate-100 transition-colors text-sm"
+                    data-testid={`button-add-assignee-${user.id}`}
                   >
-                    Adicionar
-                  </Button>
-                )}
+                    <Avatar className="h-5 w-5">
+                      <AvatarFallback className="text-xs bg-primary/10 text-primary font-bold">
+                        {user.initials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="text-slate-700">{user.name}</span>
+                  </button>
+                ))}
               </div>
 
               {/* Current Assignees */}
-              <div className="space-y-2 mt-4">
-                {assignees.map((userId) => {
-                  const user = USERS.find((u) => u.id === userId);
-                  if (!user) return null;
-                  return (
-                    <div
-                      key={userId}
-                      className="flex items-center justify-between p-2 bg-slate-50 rounded-lg border border-slate-200 hover:bg-slate-100 transition-colors"
-                      data-testid={`assignee-${userId}`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <Avatar className="h-6 w-6 border border-slate-200">
-                          <AvatarFallback className="text-xs bg-primary/10 text-primary font-bold">
-                            {user.initials}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="text-sm font-medium">{user.name}</span>
-                      </div>
-                      <button
-                        onClick={() => handleRemoveAssignee(userId)}
-                        className="text-slate-400 hover:text-red-600 transition-colors"
-                        data-testid={`button-remove-assignee-${userId}`}
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
+              {assignees.length > 0 && (
+                <>
+                  <Separator className="my-2" />
+                  <div className="space-y-2">
+                    {assignees.map((userId) => {
+                      const user = USERS.find((u) => u.id === userId);
+                      if (!user) return null;
+                      return (
+                        <div
+                          key={userId}
+                          className="flex items-center justify-between p-2 bg-primary/5 rounded-lg border border-primary/20 hover:bg-primary/10 transition-colors"
+                          data-testid={`assignee-${userId}`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <Avatar className="h-6 w-6">
+                              <AvatarFallback className="text-xs bg-primary/10 text-primary font-bold">
+                                {user.initials}
+                              </AvatarFallback>
+                            </Avatar>
+                            <span className="text-sm font-medium">{user.name}</span>
+                          </div>
+                          <button
+                            onClick={() => handleRemoveAssignee(userId)}
+                            className="text-slate-400 hover:text-red-600 transition-colors"
+                            data-testid={`button-remove-assignee-${userId}`}
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
             </div>
 
             <Separator />
 
             {/* Save Button */}
-            <Button onClick={handleSave} className="w-full bg-primary hover:bg-primary/90" data-testid="button-save-card">
+            <Button onClick={handleSave} className="w-full bg-primary hover:bg-primary/90 mt-4" data-testid="button-save-card">
               Salvar Alterações
             </Button>
           </div>

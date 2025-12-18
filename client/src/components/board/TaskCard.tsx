@@ -4,9 +4,8 @@ import { useState } from "react";
 import { Task, USERS, LABELS } from "@/lib/data";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { MessageSquare, Paperclip, CheckSquare } from "lucide-react";
+import { MessageSquare, Paperclip, CheckSquare, Calendar } from "lucide-react";
 import { CardModal } from "./CardModal";
 
 interface TaskCardProps {
@@ -15,10 +14,10 @@ interface TaskCardProps {
 }
 
 const PRIORITY_COLORS: Record<string, string> = {
-  low: "bg-slate-200 text-slate-700",
-  medium: "bg-blue-100 text-blue-700",
-  high: "bg-orange-100 text-orange-700",
-  urgent: "bg-red-100 text-red-700",
+  low: "bg-slate-100 text-slate-600 border-l-4 border-slate-300",
+  medium: "bg-blue-50 text-blue-700 border-l-4 border-blue-400",
+  high: "bg-orange-50 text-orange-700 border-l-4 border-orange-400",
+  urgent: "bg-red-50 text-red-700 border-l-4 border-red-400",
 };
 
 export function TaskCard({ task, onUpdate }: TaskCardProps) {
@@ -49,7 +48,7 @@ export function TaskCard({ task, onUpdate }: TaskCardProps) {
       <div
         ref={setNodeRef}
         style={style}
-        className="opacity-30 bg-slate-50 border-2 border-dashed border-primary/50 h-[100px] rounded-lg"
+        className="opacity-30 bg-slate-50 border-2 border-dashed border-primary/50 h-[120px] rounded-lg"
       />
     );
   }
@@ -62,58 +61,80 @@ export function TaskCard({ task, onUpdate }: TaskCardProps) {
         className="group mb-3 relative"
       >
         <Card 
-          className="hover:shadow-md transition-shadow cursor-pointer border-slate-200 shadow-sm bg-white"
+          className={cn("hover:shadow-lg transition-all cursor-pointer border shadow-md", PRIORITY_COLORS[task.priority])}
           onClick={() => setModalOpen(true)}
           data-testid={`card-${task.id}`}
         >
-          <CardContent className="p-3 space-y-3">
-            {/* Labels & Priority */}
-            <div className="flex flex-wrap gap-1 mb-1">
-              {task.priority && (
-                <span className={cn("text-[10px] px-1.5 py-0.5 rounded font-medium uppercase tracking-wider", PRIORITY_COLORS[task.priority])}>
-                  {task.priority}
-                </span>
-              )}
-              {task.labels.map((labelId) => {
-                const label = LABELS.find((l) => l.id === labelId);
-                if (!label) return null;
-                return (
-                  <div key={labelId} className={cn("h-1.5 w-8 rounded-full", label.color)} title={label.name} />
-                );
-              })}
+          <CardContent className="p-3 space-y-2.5">
+            {/* Priority Badge */}
+            <div className="flex items-center justify-between">
+              <span className={cn("text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded", 
+                task.priority === 'urgent' ? 'bg-red-600 text-white' : 
+                task.priority === 'high' ? 'bg-orange-600 text-white' :
+                task.priority === 'medium' ? 'bg-blue-600 text-white' :
+                'bg-slate-400 text-white'
+              )}>
+                {task.priority}
+              </span>
             </div>
 
             {/* Title */}
-            <h4 className="text-sm font-medium text-slate-800 leading-snug">
-              {task.title}
-            </h4>
+            <div>
+              <h4 className="text-sm font-bold text-slate-900 leading-snug line-clamp-2">
+                {task.title}
+              </h4>
+            </div>
 
-            {/* Footer: Metadata & Assignees */}
+            {/* Labels */}
+            {task.labels.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {task.labels.map((labelId) => {
+                  const label = LABELS.find((l) => l.id === labelId);
+                  if (!label) return null;
+                  return (
+                    <div key={labelId} className={cn("h-2 w-6 rounded-full", label.color)} title={label.name} />
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Metadata Row */}
             <div className="flex items-center justify-between pt-1">
-              <div className="flex items-center gap-3 text-slate-400">
-                {task.description && <div className="flex items-center gap-1 text-xs"><Paperclip className="h-3 w-3" /></div>}
-                {task.comments && <div className="flex items-center gap-1 text-xs"><MessageSquare className="h-3 w-3" /> {task.comments}</div>}
+              <div className="flex items-center gap-2 text-slate-500">
+                {task.description && <Paperclip className="h-3.5 w-3.5" />}
+                {task.comments && (
+                  <div className="flex items-center gap-0.5 text-xs">
+                    <MessageSquare className="h-3.5 w-3.5" />
+                    {task.comments}
+                  </div>
+                )}
                 {task.checklist && (
-                  <div className={cn("flex items-center gap-1 text-xs", task.checklist.completed === task.checklist.total ? "text-green-600" : "")}>
-                    <CheckSquare className="h-3 w-3" /> 
+                  <div className={cn("flex items-center gap-0.5 text-xs font-bold", task.checklist.completed === task.checklist.total ? "text-green-600" : "text-slate-500")}>
+                    <CheckSquare className="h-3.5 w-3.5" />
                     {task.checklist.completed}/{task.checklist.total}
                   </div>
                 )}
               </div>
 
-              <div className="flex -space-x-1.5">
-                {task.assignees.map((userId) => {
-                  const user = USERS.find((u) => u.id === userId);
-                  if (!user) return null;
-                  return (
-                    <Avatar key={userId} className="h-5 w-5 border border-white">
-                      <AvatarFallback className="text-[9px] bg-slate-100 text-slate-600 font-bold">
-                        {user.initials}
-                      </AvatarFallback>
-                    </Avatar>
-                  );
-                })}
-              </div>
+              {/* Assignees - Prioritized */}
+              {task.assignees.length > 0 && (
+                <div className="flex -space-x-1.5 items-center">
+                  {task.assignees.slice(0, 3).map((userId) => {
+                    const user = USERS.find((u) => u.id === userId);
+                    if (!user) return null;
+                    return (
+                      <Avatar key={userId} className="h-5 w-5 border-2 border-white ring-1 ring-slate-200">
+                        <AvatarFallback className="text-[8px] font-bold bg-primary/20 text-primary">
+                          {user.initials}
+                        </AvatarFallback>
+                      </Avatar>
+                    );
+                  })}
+                  {task.assignees.length > 3 && (
+                    <span className="text-[9px] font-bold text-slate-500">+{task.assignees.length - 3}</span>
+                  )}
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>

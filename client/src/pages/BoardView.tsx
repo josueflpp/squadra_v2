@@ -125,54 +125,56 @@ export default function BoardView() {
         {/* Board Content */}
         <div className="flex-1 overflow-hidden p-0 bg-[url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop')] bg-cover bg-center relative">
           <div className="absolute inset-0 bg-slate-100/90 backdrop-blur-[2px]"></div>
-          <div className="relative z-10 h-full pt-6 pb-6 flex items-stretch overflow-x-auto">
-            <KanbanBoard 
-              columns={columns} 
-              tasks={tasks}
-              setColumns={setColumns}
-              setTasks={setTasks}
-              onAddTask={handleAddTask}
-              onUpdateTask={handleUpdateTask}
-            />
-            
-            {/* Add Column Button */}
-            <Dialog open={openNewColumn} onOpenChange={setOpenNewColumn}>
-              <DialogTrigger asChild>
-                <div className="w-[280px] flex-shrink-0 px-4 flex items-start">
-                  <button className="w-full h-12 rounded-lg border-2 border-dashed border-slate-300 text-slate-500 font-medium hover:bg-slate-100 hover:text-slate-700 hover:border-slate-400 transition-colors flex items-center justify-center gap-2 mt-3" data-testid="button-add-column">
-                    <Plus className="h-5 w-5" />
-                    Adicionar lista
-                  </button>
-                </div>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Criar nova lista</DialogTitle>
-                  <DialogDescription>
-                    Adicione uma nova coluna ao seu quadro
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="col-name">Nome da Lista</Label>
-                    <Input
-                      id="col-name"
-                      placeholder="Ex: Em Revisão"
-                      value={columnName}
-                      onChange={(e) => setColumnName(e.target.value)}
-                      data-testid="input-column-name"
-                    />
-                  </div>
-                  <Button
-                    onClick={handleCreateColumn}
-                    className="w-full bg-primary hover:bg-primary/90"
-                    data-testid="button-create-column"
-                  >
-                    Criar Lista
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
+          <div className="relative z-10 h-full pt-6 pb-6 flex flex-col overflow-hidden">
+            <div className="flex-1 overflow-x-auto">
+              <div className="flex h-full gap-4 px-8 min-w-max">
+                <KanbanBoard 
+                  columns={columns} 
+                  tasks={tasks}
+                  setColumns={setColumns}
+                  setTasks={setTasks}
+                  onAddTask={handleAddTask}
+                  onUpdateTask={handleUpdateTask}
+                />
+                
+                {/* Add Column Button - Always at the end */}
+                <Dialog open={openNewColumn} onOpenChange={setOpenNewColumn}>
+                  <DialogTrigger asChild>
+                    <button className="w-[280px] flex-shrink-0 h-12 rounded-lg border-2 border-dashed border-slate-300 text-slate-500 font-medium hover:bg-slate-100 hover:text-slate-700 hover:border-slate-400 transition-colors flex items-center justify-center gap-2 mt-3 mx-4" data-testid="button-add-column">
+                      <Plus className="h-5 w-5" />
+                      Adicionar lista
+                    </button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Criar nova lista</DialogTitle>
+                      <DialogDescription>
+                        Adicione uma nova coluna ao seu quadro
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="col-name">Nome da Lista</Label>
+                        <Input
+                          id="col-name"
+                          placeholder="Ex: Em Revisão"
+                          value={columnName}
+                          onChange={(e) => setColumnName(e.target.value)}
+                          data-testid="input-column-name"
+                        />
+                      </div>
+                      <Button
+                        onClick={handleCreateColumn}
+                        className="w-full bg-primary hover:bg-primary/90"
+                        data-testid="button-create-column"
+                      >
+                        Criar Lista
+                      </Button>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            </div>
           </div>
         </div>
       </div>

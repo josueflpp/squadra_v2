@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
 import { 
   LayoutGrid,
   Users, 
@@ -7,7 +8,8 @@ import {
   LogOut, 
   Search,
   Bell,
-  Menu
+  Menu,
+  User
 } from "lucide-react";
 import logoUrl from "@assets/squadra_logo_1766017681709.png";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -59,36 +61,60 @@ export function Sidebar() {
       </nav>
 
       <div className={cn(
-        "border-t border-sidebar-border transition-all",
+        "border-t border-sidebar-border transition-all relative",
         collapsed ? "px-2 py-3" : "p-4"
       )}>
-        <div className={cn(
-          "flex items-center rounded-md hover:bg-sidebar-accent/50 cursor-pointer transition-colors",
+        <UserMenu collapsed={collapsed} />
+      </div>
+    </aside>
+  );
+}
+
+function UserMenu({ collapsed }: { collapsed: boolean }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setOpen(!open)}
+        className={cn(
+          "flex items-center rounded-md hover:bg-sidebar-accent/50 transition-colors w-full",
           collapsed ? "justify-center h-10 w-10 mx-auto" : "gap-3 p-2"
-        )}>
-          <Avatar className="h-9 w-9 border border-sidebar-border flex-shrink-0">
-            <AvatarImage src="https://github.com/shadcn.png" />
-            <AvatarFallback>JD</AvatarFallback>
-          </Avatar>
-          {!collapsed && (
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-white truncate">João Dev</p>
-              <p className="text-xs text-sidebar-foreground/60 truncate">joao@squadra.com</p>
-            </div>
-          )}
-        </div>
-        
+        )}
+      >
+        <Avatar className="h-9 w-9 border border-sidebar-border flex-shrink-0">
+          <AvatarImage src="https://github.com/shadcn.png" />
+          <AvatarFallback>JD</AvatarFallback>
+        </Avatar>
         {!collapsed && (
+          <div className="flex-1 min-w-0 text-left">
+            <p className="text-sm font-medium text-white truncate">João Dev</p>
+            <p className="text-xs text-sidebar-foreground/60 truncate">joao@squadra.com</p>
+          </div>
+        )}
+      </button>
+
+      {open && !collapsed && (
+        <div className="absolute bottom-full left-0 right-0 mb-2 bg-sidebar border border-sidebar-border rounded-lg shadow-lg overflow-hidden z-50">
           <button 
-            className="mt-2 w-full flex items-center gap-2 px-2 py-2 text-sidebar-foreground/70 hover:text-white hover:bg-sidebar-accent/50 rounded transition-colors text-sm"
-            title="Sair"
+            className="w-full flex items-center gap-2 px-4 py-2.5 text-sidebar-foreground/70 hover:text-white hover:bg-sidebar-accent/50 transition-colors text-sm border-b border-sidebar-border"
+            onClick={() => setOpen(false)}
+            data-testid="button-view-profile"
+          >
+            <User className="h-4 w-4" />
+            Ver Perfil
+          </button>
+          <button 
+            className="w-full flex items-center gap-2 px-4 py-2.5 text-sidebar-foreground/70 hover:text-red-400 hover:bg-red-500/10 transition-colors text-sm"
+            onClick={() => setOpen(false)}
+            data-testid="button-logout"
           >
             <LogOut className="h-4 w-4" />
             Sair
           </button>
-        )}
-      </div>
-    </aside>
+        </div>
+      )}
+    </div>
   );
 }
 
