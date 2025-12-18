@@ -8,10 +8,11 @@ interface SidebarContextType {
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
 export function SidebarProvider({ children }: { children: React.ReactNode }) {
-  const [collapsed, setCollapsed] = useState(true);
+  // Sidebar is always collapsed - no toggle
+  const setCollapsed = () => {};
 
   return (
-    <SidebarContext.Provider value={{ collapsed, setCollapsed }}>
+    <SidebarContext.Provider value={{ collapsed: true, setCollapsed }}>
       {children}
     </SidebarContext.Provider>
   );
