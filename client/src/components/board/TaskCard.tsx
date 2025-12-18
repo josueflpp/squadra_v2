@@ -13,18 +13,31 @@ interface TaskCardProps {
   onUpdate?: (task: Task) => void;
 }
 
-const PRIORITY_INDICATOR: Record<string, string> = {
-  low: "from-slate-300/40 to-slate-200/40",
-  medium: "from-blue-300/40 to-blue-200/40",
-  high: "from-amber-300/40 to-amber-200/40",
-  urgent: "from-red-300/40 to-red-200/40",
-};
-
-const PRIORITY_DOT: Record<string, string> = {
-  low: "bg-slate-400",
-  medium: "bg-blue-500",
-  high: "bg-amber-500",
-  urgent: "bg-red-500",
+const PRIORITY_COLORS: Record<string, { accent: string; dot: string; border: string; title: string }> = {
+  low: {
+    accent: "from-slate-300/50 to-slate-200/50",
+    dot: "bg-slate-400",
+    border: "border-l-4 border-slate-400",
+    title: "text-slate-900",
+  },
+  medium: {
+    accent: "from-blue-300/50 to-blue-200/50",
+    dot: "bg-blue-500",
+    border: "border-l-4 border-blue-500",
+    title: "text-blue-950",
+  },
+  high: {
+    accent: "from-amber-300/50 to-amber-200/50",
+    dot: "bg-amber-600",
+    border: "border-l-4 border-amber-500",
+    title: "text-amber-950",
+  },
+  urgent: {
+    accent: "from-red-400/60 to-red-300/60",
+    dot: "bg-red-600",
+    border: "border-l-4 border-red-600",
+    title: "text-red-950",
+  },
 };
 
 export function TaskCard({ task, onUpdate }: TaskCardProps) {
@@ -61,6 +74,7 @@ export function TaskCard({ task, onUpdate }: TaskCardProps) {
   }
 
   const hasMetadata = task.description || task.comments || task.checklist;
+  const colors = PRIORITY_COLORS[task.priority];
 
   return (
     <>
@@ -71,37 +85,39 @@ export function TaskCard({ task, onUpdate }: TaskCardProps) {
       >
         <Card 
           className={cn(
-            "cursor-pointer border border-slate-200/80 bg-white hover:border-slate-300 hover:shadow-lg transition-all duration-200 overflow-hidden",
-            "shadow-sm hover:shadow-xl"
+            "cursor-pointer border-2 bg-white transition-all duration-200 overflow-hidden",
+            "hover:shadow-xl hover:border-primary/30",
+            colors.border,
+            task.priority === 'urgent' ? 'shadow-md border-red-300/50' : 'shadow-sm border-slate-200/80'
           )}
           onClick={() => setModalOpen(true)}
           data-testid={`card-${task.id}`}
         >
-          {/* Gradient top accent */}
-          <div className={cn("h-1 w-full bg-gradient-to-r", PRIORITY_INDICATOR[task.priority])} />
+          {/* Priority Accent Background */}
+          <div className={cn("h-1 w-full bg-gradient-to-r", colors.accent)} />
 
-          <CardContent className="p-3.5 space-y-3">
+          <CardContent className="p-3.5 space-y-2.5">
             {/* Header with Priority & Title */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               {/* Priority Indicator */}
               <div className="flex items-center gap-2">
-                <div className={cn("h-2 w-2 rounded-full", PRIORITY_DOT[task.priority])} />
-                <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wide">
-                  {task.priority === 'urgent' ? 'Urgente' : 
-                   task.priority === 'high' ? 'Alta' : 
-                   task.priority === 'medium' ? 'Média' : 'Baixa'}
+                <div className={cn("h-2.5 w-2.5 rounded-full", colors.dot, "shadow-sm")} />
+                <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wide">
+                  {task.priority === 'urgent' ? '🔴 Urgente' : 
+                   task.priority === 'high' ? '🟠 Alta' : 
+                   task.priority === 'medium' ? '🔵 Média' : '⚪ Baixa'}
                 </span>
               </div>
 
               {/* Title */}
-              <h4 className="text-sm font-semibold text-slate-900 leading-snug line-clamp-2 tracking-tight">
+              <h4 className={cn("text-sm font-semibold leading-snug line-clamp-2 tracking-tight", colors.title)}>
                 {task.title}
               </h4>
             </div>
 
             {/* Labels Row */}
             {task.labels.length > 0 && (
-              <div className="flex gap-1.5 flex-wrap">
+              <div className="flex gap-1 flex-wrap">
                 {task.labels.map((labelId) => {
                   const label = LABELS.find((l) => l.id === labelId);
                   if (!label) return null;
@@ -114,6 +130,26 @@ export function TaskCard({ task, onUpdate }: TaskCardProps) {
                     />
                   );
                 })}
+              </div>
+            )}
+
+            {/* Tags Row - NEW */}
+            {task.tags && task.tags.length > 0 && (
+              <div className="flex gap-1 flex-wrap">
+                {task.tags.slice(0, 2).map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[9px] font-semibold tracking-wider"
+                    title={tag}
+                  >
+                    {tag}
+                  </span>
+                ))}
+                {task.tags.length > 2 && (
+                  <span className="inline-flex items-center px-1.5 py-0.5 text-[9px] font-semibold text-slate-500">
+                    +{task.tags.length - 2}
+                  </span>
+                )}
               </div>
             )}
 

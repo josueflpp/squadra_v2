@@ -23,6 +23,7 @@ export interface Task {
   priority: Priority;
   assignees: string[]; // User IDs
   labels: string[]; // Label IDs
+  tags?: string[]; // Tags
   createdAt: string;
   attachments?: number;
   comments?: number;
@@ -106,6 +107,7 @@ export const TASKS: Task[] = [
     priority: 'high', 
     assignees: ['u1', 'u2'], 
     labels: ['l2'], 
+    tags: ['MVP', 'Crítico'],
     createdAt: new Date().toISOString(),
     checklist: { total: 5, completed: 2 },
     comments: 3
@@ -117,6 +119,7 @@ export const TASKS: Task[] = [
     priority: 'medium', 
     assignees: ['u1'], 
     labels: ['l1', 'l2'], 
+    tags: ['Design'],
     createdAt: new Date().toISOString() 
   },
   { 
@@ -126,6 +129,7 @@ export const TASKS: Task[] = [
     priority: 'urgent', 
     assignees: ['u2'], 
     labels: ['l2'], 
+    tags: ['Feature', 'Frontend'],
     createdAt: new Date().toISOString(),
     description: 'Usar biblioteca dnd-kit para melhor performance.'
   },
@@ -136,6 +140,7 @@ export const TASKS: Task[] = [
     priority: 'low', 
     assignees: ['u3'], 
     labels: ['l2'], 
+    tags: ['Backend'],
     createdAt: new Date().toISOString() 
   },
   { 
@@ -145,6 +150,7 @@ export const TASKS: Task[] = [
     priority: 'medium', 
     assignees: ['u1', 'u2', 'u3', 'u4'], 
     labels: [], 
+    tags: ['Reunião'],
     createdAt: new Date().toISOString() 
   },
   // Board 2 tasks
@@ -155,6 +161,7 @@ export const TASKS: Task[] = [
     priority: 'medium',
     assignees: ['u4'],
     labels: ['l3'],
+    tags: ['Ideação'],
     createdAt: new Date().toISOString()
   }
 ];

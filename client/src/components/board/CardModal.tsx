@@ -74,7 +74,7 @@ export function CardModal({ task, open, onOpenChange, onUpdate }: CardModalProps
   const [priority, setPriority] = useState(task?.priority || "medium");
   const [assignees, setAssignees] = useState<string[]>(task?.assignees || []);
   const [labels, setLabels] = useState<string[]>(task?.labels || []);
-  const [selectedTab, setSelectedTab] = useState("details");
+  const [selectedTab, setSelectedTab] = useState("checklist");
   const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>([
     { id: "1", text: "Criar mockups", completed: true },
     { id: "2", text: "Validar com cliente", completed: false },
@@ -115,6 +115,8 @@ export function CardModal({ task, open, onOpenChange, onUpdate }: CardModalProps
       setPriority(task.priority);
       setAssignees(task.assignees);
       setLabels(task.labels);
+      setTags(task.tags || []);
+      setSelectedTab("checklist");
     }
   }, [task, open]);
 
