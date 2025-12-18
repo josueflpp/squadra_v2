@@ -82,10 +82,12 @@ export function TaskCard({ task, onUpdate }: TaskCardProps) {
         ref={setNodeRef}
         style={style}
         className="group mb-3 relative"
+        {...attributes}
+        {...listeners}
       >
         <Card 
           className={cn(
-            "cursor-pointer border-2 bg-white transition-all duration-200 overflow-hidden",
+            "cursor-grab active:cursor-grabbing border-2 bg-white transition-all duration-200 overflow-hidden",
             "hover:shadow-xl hover:border-primary/30",
             colors.border,
             task.priority === 'urgent' ? 'shadow-md border-red-300/50' : 'shadow-sm border-slate-200/80'
