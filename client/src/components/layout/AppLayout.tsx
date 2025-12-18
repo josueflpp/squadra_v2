@@ -8,7 +8,6 @@ import {
   LogOut, 
   Search,
   Bell,
-  Menu,
   User
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -142,19 +141,9 @@ function UserMenu({ collapsed }: { collapsed: boolean }) {
 }
 
 export function Header({ title }: { title?: string }) {
-  const { collapsed, setCollapsed } = useSidebar();
-
   return (
     <header className="h-16 bg-white border-b border-border flex items-center justify-between px-6 sticky top-0 z-40">
       <div className="flex items-center gap-4 flex-1">
-        <button 
-          onClick={() => setCollapsed(!collapsed)}
-          className="text-slate-500 hover:text-slate-700 transition-colors p-1"
-          title={collapsed ? "Expandir menu" : "Recolher menu"}
-          data-testid="button-toggle-sidebar"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
         <div className="flex flex-col gap-1">
           <h1 className="text-xl font-display font-bold text-slate-800">{title || "Dashboard"}</h1>
           <Breadcrumb />
