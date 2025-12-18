@@ -11,11 +11,13 @@ import {
   Menu,
   User
 } from "lucide-react";
-import logoUrl from "@assets/squadra_logo_1766017681709.png";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/lib/sidebar-context";
 import { Breadcrumb } from "./Breadcrumb";
+
+// Import the Squadra branding logo
+import squadraBrandingUrl from "@assets/squadra_2_1766021893570.jpg";
 
 export function Sidebar() {
   const [location] = useLocation();
@@ -32,27 +34,19 @@ export function Sidebar() {
       "bg-gradient-to-b from-[#1F3A5F] to-[#0F2438] text-sidebar-foreground border-r border-sidebar-border flex flex-col h-screen fixed left-0 top-0 z-50 transition-all duration-300",
       collapsed ? "w-20" : "w-64"
     )}>
-      {/* Header with Logo */}
-      <div className={cn(
-        "border-b border-white/10 bg-gradient-to-r from-[#2A4A7C] to-[#1F3A5F] backdrop-blur-sm",
-        collapsed ? "px-3 py-5 flex justify-center" : "px-6 py-6"
-      )}>
-        {collapsed ? (
-          <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-[#2EC4B6] to-[#1F8A70] flex items-center justify-center text-white font-bold text-lg flex-shrink-0 shadow-lg ring-2 ring-white/10">
-            <img src={logoUrl} alt="Squadra" className="h-full w-full object-contain p-2" />
-          </div>
-        ) : (
-          <div className="flex items-center gap-3">
-            <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-[#2EC4B6] to-[#1F8A70] flex items-center justify-center text-white font-bold text-xl flex-shrink-0 shadow-lg ring-2 ring-white/10">
-              <img src={logoUrl} alt="Squadra" className="h-full w-full object-contain p-2" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-display font-black text-white text-lg tracking-tight leading-tight">squadra</span>
-              <span className="text-[9px] font-semibold text-white/60 tracking-widest uppercase">Gestão</span>
-            </div>
-          </div>
+      {/* Header with Logo - Using Branding Image */}
+      <div 
+        className={cn(
+          "border-b border-white/10 flex items-center justify-center",
+          collapsed ? "px-3 py-5 h-20" : "px-6 py-6 h-24"
         )}
-      </div>
+        style={{
+          backgroundImage: `url('${squadraBrandingUrl}')`,
+          backgroundSize: "contain",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      />
 
       {/* Navigation - Top Aligned */}
       <nav className="px-0 flex flex-col justify-start pt-4 gap-1">
