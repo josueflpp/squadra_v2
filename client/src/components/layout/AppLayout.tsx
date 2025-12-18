@@ -19,77 +19,8 @@ import { Breadcrumb } from "./Breadcrumb";
 import squadraLogoUrl from "@assets/squadra_logo_png_1766022520236.png";
 
 export function Sidebar() {
-  const [location] = useLocation();
-  const { collapsed } = useSidebar();
-
-  const navItems = [
-    { icon: LayoutGrid, label: "Projetos", href: "/projects" },
-    { icon: Users, label: "Equipe", href: "/team" },
-    { icon: Settings, label: "Configurações", href: "/settings" },
-  ];
-
-  return (
-    <aside className={cn(
-      "bg-gradient-to-b from-[#1F3A5F] to-[#0F2438] text-sidebar-foreground border-r border-sidebar-border flex flex-col h-screen fixed left-0 top-0 z-50 transition-all duration-300",
-      collapsed ? "w-20" : "w-64"
-    )}>
-      {/* Header with Logo */}
-      <div 
-        className={cn(
-          "border-b border-white/10 flex items-center justify-center gap-2.5",
-          collapsed ? "px-3 py-3" : "px-6 py-4"
-        )}
-      >
-        {/* Squadra Icon */}
-        <img 
-          src={squadraLogoUrl} 
-          alt="Squadra" 
-          className={cn(
-            "object-contain flex-shrink-0",
-            collapsed ? "h-10 w-10" : "h-14 w-14"
-          )}
-        />
-        
-        {/* Text - Only shown when expanded */}
-        {!collapsed && (
-          <span className="font-display font-bold text-white text-xl tracking-tight whitespace-nowrap">
-            squadra
-          </span>
-        )}
-      </div>
-
-      {/* Navigation - Top Aligned */}
-      <nav className="px-0 flex flex-col justify-start pt-4 gap-1">
-        {navItems.map((item) => (
-          <Link key={item.href} href={item.href}>
-            <a className={cn(
-              "flex items-center transition-all rounded-lg mx-2 px-4 py-2.5 text-sm font-medium",
-              collapsed 
-                ? "justify-center h-10 w-10 mx-auto" 
-                : "gap-3",
-              location === item.href 
-                ? "bg-white/20 text-white shadow-lg" 
-                : "text-white/70 hover:bg-white/10 hover:text-white"
-            )}>
-              <item.icon className="h-5 w-5 flex-shrink-0" />
-              {!collapsed && item.label}
-            </a>
-          </Link>
-        ))}
-      </nav>
-
-      {/* Spacer */}
-      <div className="flex-1" />
-
-      {/* User Menu - Bottom */}
-      <div className={cn(
-        "border-t border-white/10 transition-all bg-gradient-to-t from-[#0F2438] to-transparent",
-        collapsed ? "px-2 py-3" : "p-4"
-      )}>
-        <UserMenu collapsed={collapsed} />
-      </div>
-    </aside>
-  );
+  // Sidebar is permanently hidden to maximize screen space for kanban
+  return null;
 }
 
 function UserMenu({ collapsed }: { collapsed: boolean }) {
