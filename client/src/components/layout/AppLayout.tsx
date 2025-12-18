@@ -16,8 +16,8 @@ import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/lib/sidebar-context";
 import { Breadcrumb } from "./Breadcrumb";
 
-// Import the Squadra branding logo with white text
-import squadraBrandingUrl from "@assets/generated_images/squadra_branding_logo_with_white_text.png";
+// Import the Squadra logo icon
+import squadraLogoUrl from "@assets/squadra_logo_png_1766022520236.png";
 
 export function Sidebar() {
   const [location] = useLocation();
@@ -34,19 +34,30 @@ export function Sidebar() {
       "bg-gradient-to-b from-[#1F3A5F] to-[#0F2438] text-sidebar-foreground border-r border-sidebar-border flex flex-col h-screen fixed left-0 top-0 z-50 transition-all duration-300",
       collapsed ? "w-20" : "w-64"
     )}>
-      {/* Header with Logo - Using Branding Image */}
+      {/* Header with Logo */}
       <div 
         className={cn(
-          "border-b border-white/10 flex items-center justify-center"
+          "border-b border-white/10 flex items-center justify-center gap-2.5",
+          collapsed ? "px-2 py-4" : "px-6 py-6"
         )}
-        style={{
-          backgroundImage: `url('${squadraBrandingUrl}')`,
-          backgroundSize: "contain",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-          minHeight: collapsed ? "72px" : "100px",
-        }}
-      />
+      >
+        {/* Squadra Icon */}
+        <img 
+          src={squadraLogoUrl} 
+          alt="Squadra" 
+          className={cn(
+            "object-contain flex-shrink-0",
+            collapsed ? "h-10 w-10" : "h-12 w-12"
+          )}
+        />
+        
+        {/* Text - Only shown when expanded */}
+        {!collapsed && (
+          <span className="font-display font-bold text-white text-lg tracking-tight whitespace-nowrap">
+            squadra
+          </span>
+        )}
+      </div>
 
       {/* Navigation - Top Aligned */}
       <nav className="px-0 flex flex-col justify-start pt-4 gap-1">
