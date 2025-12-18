@@ -16,8 +16,8 @@ import { Button } from "@/components/ui/button";
 import { useSidebar } from "@/lib/sidebar-context";
 import { Breadcrumb } from "./Breadcrumb";
 
-// Import the Squadra branding logo
-import squadraBrandingUrl from "@assets/squadra_2_1766021893570.jpg";
+// Import the Squadra branding logo with white text
+import squadraBrandingUrl from "@assets/generated_images/squadra_branding_logo_with_white_text.png";
 
 export function Sidebar() {
   const [location] = useLocation();
@@ -37,11 +37,11 @@ export function Sidebar() {
       {/* Header with Logo - Using Branding Image */}
       <div 
         className={cn(
-          "border-b border-white/10 flex items-center justify-center bg-white/5"
+          "border-b border-white/10 flex items-center justify-center"
         )}
         style={{
           backgroundImage: `url('${squadraBrandingUrl}')`,
-          backgroundSize: "cover",
+          backgroundSize: "contain",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
           minHeight: collapsed ? "72px" : "100px",
