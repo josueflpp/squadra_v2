@@ -35,6 +35,7 @@ export interface Column {
   boardId: string;
   title: string;
   order: number;
+  background?: string;
 }
 
 export interface Board {

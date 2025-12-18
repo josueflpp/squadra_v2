@@ -3,19 +3,43 @@ import { CSS } from "@dnd-kit/utilities";
 import { useMemo, useState } from "react";
 import { Column, Task, USERS } from "@/lib/data";
 import { TaskCard } from "./TaskCard";
-import { MoreHorizontal, Plus, X } from "lucide-react";
+import { MoreHorizontal, Plus, X, Edit2, Palette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CardModal } from "./CardModal";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+
+const BACKGROUND_COLORS = [
+  { name: "Cinza", bg: "bg-slate-100", label: "bg-slate-100" },
+  { name: "Azul", bg: "bg-blue-100", label: "bg-blue-100" },
+  { name: "Verde", bg: "bg-green-100", label: "bg-green-100" },
+  { name: "Rosa", bg: "bg-pink-100", label: "bg-pink-100" },
+  { name: "Roxo", bg: "bg-purple-100", label: "bg-purple-100" },
+  { name: "Amarelo", bg: "bg-yellow-100", label: "bg-yellow-100" },
+];
 
 interface KanbanColumnProps {
   column: Column;
   tasks: Task[];
   onAddTask?: (columnId: string, title: string) => void;
   onUpdateTask?: (task: Task) => void;
+  onUpdateColumn?: (column: Column) => void;
 }
 
-export function KanbanColumn({ column, tasks, onAddTask, onUpdateTask }: KanbanColumnProps) {
+export function KanbanColumn({ column, tasks, onAddTask, onUpdateTask, onUpdateColumn }: KanbanColumnProps) {
   const tasksIds = useMemo(() => {
     return tasks.map((task) => task.id);
   }, [tasks]);
@@ -24,6 +48,10 @@ export function KanbanColumn({ column, tasks, onAddTask, onUpdateTask }: KanbanC
   const [newCardTitle, setNewCardTitle] = useState("");
   const [selectedCard, setSelectedCard] = useState<Task | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [newColumnName, setNewColumnName] = useState(column.title);
+  const [choosingColor, setChoosingColor] = useState(false);
+  const [columnBg, setColumnBg] = useState<string>(column.background || "bg-slate-100");
 
   const {
     setNodeRef,
@@ -83,11 +111,26 @@ export function KanbanColumn({ column, tasks, onAddTask, onUpdateTask }: KanbanC
     }
   };
 
+  const handleUpdateColumnName = () => {
+    if (newColumnName.trim()) {
+      const updatedColumn = { ...column, title: newColumnName };
+      onUpdateColumn?.(updatedColumn);
+      setEditingName(false);
+    }
+  };
+
+  const handleUpdateColumnBackground = (bgColor: string) => {
+    setColumnBg(bgColor);
+    const updatedColumn = { ...column, background: bgColor };
+    onUpdateColumn?.(updatedColumn);
+    setChoosingColor(false);
+  };
+
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className="w-[280px] flex flex-col h-full max-h-full flex-shrink-0"
+      className={`w-[280px] flex flex-col h-full max-h-full flex-shrink-0 rounded-lg ${columnBg} transition-colors`}
     >
       {/* Column Header */}
       <div
@@ -113,9 +156,23 @@ export function KanbanColumn({ column, tasks, onAddTask, onUpdateTask }: KanbanC
           >
             <Plus className="h-3 w-3" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-6 w-6 text-slate-400 hover:text-slate-700">
-            <MoreHorizontal className="h-3 w-3" />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-6 w-6 text-slate-400 hover:text-slate-700" data-testid={`button-column-menu-${column.id}`}>
+                <MoreHorizontal className="h-3 w-3" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem onClick={() => setEditingName(true)} className="gap-2 cursor-pointer" data-testid={`menu-edit-column-${column.id}`}>
+                <Edit2 className="h-4 w-4" />
+                <span>Editar nome</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setChoosingColor(true)} className="gap-2 cursor-pointer" data-testid={`menu-change-bg-${column.id}`}>
+                <Palette className="h-4 w-4" />
+                <span>Alterar background</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
@@ -186,6 +243,59 @@ export function KanbanColumn({ column, tasks, onAddTask, onUpdateTask }: KanbanC
         onOpenChange={setModalOpen}
         onUpdate={onUpdateTask}
       />
+
+      <Dialog open={editingName} onOpenChange={setEditingName}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Editar nome da lista</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="column-name">Nome da lista</Label>
+              <Input
+                id="column-name"
+                value={newColumnName}
+                onChange={(e) => setNewColumnName(e.target.value)}
+                placeholder="Digite o novo nome"
+                autoFocus
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleUpdateColumnName();
+                  if (e.key === "Escape") setEditingName(false);
+                }}
+              />
+            </div>
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" onClick={() => setEditingName(false)}>
+                Cancelar
+              </Button>
+              <Button onClick={handleUpdateColumnName} className="bg-primary hover:bg-primary/90">
+                Salvar
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={choosingColor} onOpenChange={setChoosingColor}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Alterar cor de fundo da lista</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-3 gap-3">
+            {BACKGROUND_COLORS.map((color) => (
+              <button
+                key={color.label}
+                onClick={() => handleUpdateColumnBackground(color.label)}
+                className={`h-16 rounded-lg ${color.bg} border-2 transition-all ${columnBg === color.label ? "border-primary shadow-md" : "border-transparent hover:border-slate-300"}`}
+                title={color.name}
+                data-testid={`button-color-${color.label}`}
+              >
+                <span className="text-xs font-medium text-slate-600">{color.name}</span>
+              </button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

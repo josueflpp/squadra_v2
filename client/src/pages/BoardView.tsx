@@ -58,6 +58,10 @@ export default function BoardView() {
     setTasks(tasks.map(t => t.id === updatedTask.id ? updatedTask : t));
   };
 
+  const handleUpdateColumn = (updatedColumn: Column) => {
+    setColumns(columns.map(c => c.id === updatedColumn.id ? updatedColumn : c));
+  };
+
   const handleCreateColumn = () => {
     if (!columnName.trim() || !board) return;
 
@@ -135,6 +139,7 @@ export default function BoardView() {
                   setTasks={setTasks}
                   onAddTask={handleAddTask}
                   onUpdateTask={handleUpdateTask}
+                  onUpdateColumn={handleUpdateColumn}
                 />
                 
                 {/* Add Column Button - Always at the end */}
