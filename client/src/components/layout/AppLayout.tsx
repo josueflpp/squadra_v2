@@ -37,14 +37,14 @@ export function Sidebar() {
       {/* Header with Logo - Using Branding Image */}
       <div 
         className={cn(
-          "border-b border-white/10 flex items-center justify-center",
-          collapsed ? "px-3 py-5 h-20" : "px-6 py-6 h-24"
+          "border-b border-white/10 flex items-center justify-center bg-white/5"
         )}
         style={{
           backgroundImage: `url('${squadraBrandingUrl}')`,
-          backgroundSize: "contain",
+          backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
+          minHeight: collapsed ? "72px" : "100px",
         }}
       />
 
