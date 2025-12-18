@@ -169,8 +169,8 @@ export function KanbanColumn({ column, tasks, onAddTask, onUpdateTask, onUpdateC
         </div>
       </div>
 
-      {/* Add Card Button - Top */}
-      {!isAddingCard && (
+      {/* Add Card Button - Top (only when no tasks) */}
+      {tasks.length === 0 && !isAddingCard && (
         <div className="px-2 pt-2">
           <Button 
             variant="ghost" 
@@ -184,8 +184,8 @@ export function KanbanColumn({ column, tasks, onAddTask, onUpdateTask, onUpdateC
         </div>
       )}
 
-      {/* Add Card Input - Top */}
-      {isAddingCard && (
+      {/* Add Card Input - Top (only when no tasks) */}
+      {tasks.length === 0 && isAddingCard && (
         <div className="px-2 pt-2 space-y-2">
           <Input
             placeholder="Título do cartão..."
@@ -232,6 +232,56 @@ export function KanbanColumn({ column, tasks, onAddTask, onUpdateTask, onUpdateC
                 onUpdate={onUpdateTask}
               />
             ))}
+            
+            {/* Add Card Button - Bottom (when tasks exist) */}
+            {tasks.length > 0 && !isAddingCard && (
+              <Button 
+                variant="ghost" 
+                className="w-full justify-start text-slate-500 hover:text-slate-700 hover:bg-slate-100/50 mt-1 h-9 text-sm"
+                onClick={() => setIsAddingCard(true)}
+                data-testid={`button-add-card-form-${column.id}`}
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Adicionar cartão
+              </Button>
+            )}
+            
+            {/* Add Card Input - Bottom (when tasks exist) */}
+            {tasks.length > 0 && isAddingCard && (
+              <div className="mt-2 space-y-2">
+                <Input
+                  placeholder="Título do cartão..."
+                  value={newCardTitle}
+                  onChange={(e) => setNewCardTitle(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  autoFocus
+                  data-testid={`input-card-title-${column.id}`}
+                  className="text-sm"
+                />
+                <div className="flex gap-2">
+                  <Button 
+                    size="sm" 
+                    onClick={handleCreateCard}
+                    className="flex-1 bg-primary hover:bg-primary/90 h-8"
+                    data-testid={`button-confirm-card-${column.id}`}
+                  >
+                    Adicionar
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant="ghost"
+                    onClick={() => {
+                      setIsAddingCard(false);
+                      setNewCardTitle("");
+                    }}
+                    className="h-8 px-2"
+                    data-testid={`button-cancel-card-${column.id}`}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         </SortableContext>
       </div>
